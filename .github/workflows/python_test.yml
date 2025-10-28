@@ -1,0 +1,47 @@
+# Tên của Workflow, hiển thị trên GitHub Actions
+name: Python Data Parser Test
+
+# Khi nào Workflow này nên chạy
+on:
+  # Chạy mỗi khi có commit mới được đẩy (push) lên nhánh main
+  push:
+    branches: [ "main" ]
+  # Cho phép chạy thủ công từ tab Actions của repository
+  workflow_dispatch:
+
+# Các "công việc" (jobs) sẽ chạy trong workflow này
+jobs:
+  build-and-test:
+    # Chạy trên một máy ảo Ubuntu
+    runs-on: ubuntu-latest
+    
+    # Định nghĩa các bước của công việc
+    steps:
+      # Bước 1: Checkout code từ repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      # Bước 2: Thiết lập môi trường Python (chọn phiên bản 3.11)
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      # Bước 3: Cài đặt các thư viện cần thiết (Pandas)
+      # Lưu ý: Nếu bạn có file requirements.txt, nên dùng: pip install -r requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas
+          
+      # Bước 4: Chạy script Python (đảm bảo tên file của bạn là data_parser.py)
+      - name: Run Python Script
+        run: |
+          python data_parser.py
+          
+      # Bước 5: (Tùy chọn) Nếu bạn muốn kiểm tra chất lượng code (linter), có thể thêm bước này
+      # - name: Lint with flake8
+      #   run: |
+      #     pip install flake8
+      #     flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+      #     flake8 . --count --exit-zero --max-complexity=10 --max-line-length=120 --statistics
